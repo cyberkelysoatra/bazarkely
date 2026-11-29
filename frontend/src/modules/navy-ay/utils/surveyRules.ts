@@ -109,8 +109,11 @@ export function coveredHours(
   return unionHours(parts);
 }
 
+/** Under one minute of survey a rate means nothing (5 taps in 30 s = 600 per hour): unknown. */
+export const MIN_RATE_HOURS = 1 / 60;
+
 export function rate(n: number, hours: number): number | null {
-  return hours > 0 ? n / hours : null;
+  return hours >= MIN_RATE_HOURS ? n / hours : null;
 }
 
 export function meanFree(values: number[]): number | null {
@@ -173,7 +176,7 @@ export function sessionSummary(
   const values = counts.filter((c) => c.sessionId === session.id && isValid(c)).map((c) => c.freeSeats);
   const end = session.endedAt ? ms(session.endedAt) : nowMs;
   const hours = Math.max(0, (end - ms(session.startedAt)) / 3600000);
-  return { n: values.length, hours, rate: hours >= 1 / 60 ? values.length / hours : null, fullShare: fullShare(values), mean: meanFree(values), dist: distribution(values) };
+  return { n: values.length, hours, rate: rate(values.length, hours), fullShare: fullShare(values), mean: meanFree(values), dist: distribution(values) };
 }
 
 /** Trip between two posts: the smaller of the two rates; null when one is unknown. */

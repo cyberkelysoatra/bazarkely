@@ -16,6 +16,7 @@ import {
   mgTime,
   postStats,
   probantLabel,
+  rate as rateOf,
   sessionSummary,
   tripRate,
 } from './surveyRules';
@@ -77,6 +78,14 @@ describe('statistics', () => {
     const sum = sessionSummary(session, counts, Date.parse(mg(DAY, '12:00')));
     expect(sum.n).toBe(12);
     expect(sum.rate).toBeCloseTo(8, 6);
+  });
+
+  it('under one minute of survey the rate is unknown, not an absurd figure', () => {
+    const session = { id: 's1', postId: 'p1', startedAt: mg(DAY, '07:00'), endedAt: new Date(Date.parse(mg(DAY, '07:00')) + 30000).toISOString() };
+    const counts = [0, 1, 2, 3, 3].map((f, i) => count(`q${i}`, new Date(Date.parse(mg(DAY, '07:00')) + i * 5000).toISOString(), f as 0 | 1 | 2 | 3));
+    expect(postStats('p1', counts, [session], 'all', Date.parse(mg(DAY, '12:00'))).rate).toBeNull();
+    expect(sessionSummary(session, counts, Date.parse(mg(DAY, '12:00'))).rate).toBeNull();
+    expect(rateOf(1, 1 / 60)).toBe(60);
   });
 
   it('covered hours: only the part of the survey inside the slot, overlaps counted once', () => {

@@ -1,8 +1,16 @@
-export const APP_VERSION = '3.159.0';
+export const APP_VERSION = '3.159.1';
 export const APP_VERSION_NAME = 'NAVY ay : relevé d’occupation des bajajs, réservé à l’administrateur (NAVY-CC-01)';
 export const LAST_UPDATED = '2026-11-30';
-export const APP_BUILD_DATE = '2026-11-30';
+export const APP_BUILD_DATE = '2026-11-29';
 export const VERSION_HISTORY = [
+  {
+    version: '3.159.1',
+    date: '2026-11-30',
+    description: 'Relevé d’occupation : débit inconnu sous une minute de relevé (NAVY-CC-01)',
+    changes: [
+      'Fiche d’un poste et carte : moins d’une minute de relevé sur le créneau affiche « … » au lieu d’un nombre de bajajs par heure absurde, comme le résumé de fin'
+    ]
+  },
   {
     version: '3.159.0',
     date: '2026-11-30',
