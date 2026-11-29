@@ -75,6 +75,26 @@ export interface NavyMapProps {
   obstacles?: NavyObstacle[] | 'none';
   /** 'line': the draft is a passage (dashed line), not a polygon. */
   draftShape?: 'polygon' | 'line';
+
+  // ---- NAVY-CC-01 (occupation survey, administrator only), optional: other screens unchanged.
+  /** Survey posts: coloured circle, value in the middle, post name below (vector map). */
+  surveyPoints?: NavyMapSurveyPoint[];
+  onSurveyPointTap?: (id: string) => void;
+}
+
+export interface NavyMapSurveyPoint {
+  id: string;
+  lat: number;
+  lng: number;
+  /** Text in the circle (e.g. mean of free seats "1,8"). */
+  value: string;
+  /** Fill colour (#RRGGBB). */
+  color: string;
+  /** Circle radius in px. */
+  radius: number;
+  selected?: boolean;
+  /** Post name written below the circle. */
+  name?: string;
 }
 
 export interface NavyMapShop {

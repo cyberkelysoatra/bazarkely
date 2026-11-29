@@ -1,8 +1,20 @@
-export const APP_VERSION = '3.158.1';
-export const APP_VERSION_NAME = 'Fiches fournisseur en ligne, adresse privée (FICHE-CC-01)';
-export const LAST_UPDATED = '2026-11-19';
-export const APP_BUILD_DATE = '2026-11-19';
+export const APP_VERSION = '3.159.0';
+export const APP_VERSION_NAME = 'NAVY ay : relevé d’occupation des bajajs, réservé à l’administrateur (NAVY-CC-01)';
+export const LAST_UPDATED = '2026-11-30';
+export const APP_BUILD_DATE = '2026-11-30';
 export const VERSION_HISTORY = [
+  {
+    version: '3.159.0',
+    date: '2026-11-30',
+    description: 'NAVY ay : relevé d’occupation des bajajs, réservé à l’administrateur (NAVY-CC-01)',
+    changes: [
+      'Menu du compte « Relevé d’occupation » (administrateur seulement) : nouveau poste ou poste connu par distance, deux sens nommés',
+      'Pointage d’une touche par bajaj (0, 1, 2 ou 3 places libres), heure et position prises seules, vibration, « Annuler » 8 secondes, écran gardé allumé',
+      'Hors ligne d’abord : pointages gardés sur le téléphone puis envoyés sans doublon ; position du poste et mention « approximatif » sans GPS précis',
+      'Résumé de fin, carte des postes par créneau (matin, midi, soir), fiche d’un poste, débit d’un trajet, historique et export CSV',
+      'Bandeau « Relevé en cours : reprendre » ; lecture et écriture refusées par le serveur à tout autre compte'
+    ]
+  },
   {
     version: '3.158.1',
     date: '2026-11-19',

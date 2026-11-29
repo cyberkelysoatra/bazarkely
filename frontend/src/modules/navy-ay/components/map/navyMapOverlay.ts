@@ -176,6 +176,20 @@ export function svgImage(svgText: string): Promise<HTMLImageElement> {
   });
 }
 
+/** NAVY-CC-01: text colour with the best contrast on a fill colour (#RRGGBB). */
+export function contrastText(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return '#FFFFFF';
+  const lin = (v: string) => {
+    const c = parseInt(v, 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const L = 0.2126 * lin(m[1]) + 0.7152 * lin(m[2]) + 0.0722 * lin(m[3]);
+  const onWhite = 1.05 / (L + 0.05);
+  const onDark = (L + 0.05) / (0.0137 + 0.05);
+  return onDark > onWhite ? '#1F1F1F' : '#FFFFFF';
+}
+
 /** Stable key of a list of overlays (rebuild the markers only when something changed). */
 export function overlayKey(items: unknown[] | undefined | null): string {
   return JSON.stringify(items ?? []);

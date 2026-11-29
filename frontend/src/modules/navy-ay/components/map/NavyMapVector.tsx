@@ -44,6 +44,7 @@ import { GLYPH_FONTS, loadGlyph, openMapFile, type MapFileState } from './navyMa
 import { MAP_COLORS, navyMapStyle } from './navyMapStyle';
 import { boundsOf, draftGeoJSON, toLngLat, zonesGeoJSON } from './navyMapGeo';
 import {
+  contrastText,
   HATCH_SVG,
   meElement,
   OBSTACLE_PATHS,
@@ -231,6 +232,8 @@ export default function NavyMapVector({
   vehiclePosition,
   obstacles,
   draftShape = 'polygon',
+  surveyPoints,
+  onSurveyPointTap,
 }: Props) {
   const full = frame === 'full';
   const elRef = useRef<HTMLDivElement | null>(null);
@@ -247,8 +250,8 @@ export default function NavyMapVector({
   const [locateMsg, setLocateMsg] = useState<string | null>(null);
 
   // Latest callbacks, read by handlers bound once.
-  const cb = useRef({ onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onEngineFail, onMeTap, onShopTap, onVehicleTap, onReady, draftShape });
-  cb.current = { onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onEngineFail, onMeTap, onShopTap, onVehicleTap, onReady, draftShape };
+  const cb = useRef({ onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onEngineFail, onMeTap, onShopTap, onVehicleTap, onReady, draftShape, onSurveyPointTap });
+  cb.current = { onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onEngineFail, onMeTap, onShopTap, onVehicleTap, onReady, draftShape, onSurveyPointTap };
   // Phase 2C3: latest vehicles and their live position, read on every frame.
   const liveRef = useRef({ vehicles, vehiclePosition });
   liveRef.current = { vehicles, vehiclePosition };
@@ -406,8 +409,44 @@ export default function NavyMapVector({
         m.addSource('navy-obstacle-lines', { type: 'geojson', data: empty });
         m.addSource('navy-obstacle-icons', { type: 'geojson', data: empty });
         m.addSource('navy-vehicles', { type: 'geojson', data: empty });
+        // NAVY-CC-01: survey posts (administrator), empty for every other screen.
+        m.addSource('navy-survey', { type: 'geojson', data: empty });
         const finish = () => {
           if (cancelled || !m.getStyle()) return;
+          m.addLayer({
+            id: 'navy-survey-circles',
+            type: 'circle',
+            source: 'navy-survey',
+            paint: {
+              'circle-radius': ['get', 'r'],
+              'circle-color': ['get', 'color'],
+              'circle-opacity': 0.92,
+              'circle-stroke-color': ['case', ['get', 'sel'], CHARCOAL, '#FFFFFF'],
+              'circle-stroke-width': ['case', ['get', 'sel'], 4, 2],
+            },
+          });
+          m.addLayer({
+            id: 'navy-survey-values',
+            type: 'symbol',
+            source: 'navy-survey',
+            layout: { 'text-field': ['get', 'value'], 'text-font': ['Noto Sans Medium'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true },
+            paint: { 'text-color': ['get', 'ink'] },
+          });
+          m.addLayer({
+            id: 'navy-survey-names',
+            type: 'symbol',
+            source: 'navy-survey',
+            layout: {
+              'text-field': ['get', 'name'],
+              'text-font': ['Noto Sans Medium'],
+              'text-size': 11,
+              'text-anchor': 'top',
+              'text-offset': ['array', 'number', 2, ['get', 'off']] as unknown as [number, number],
+              'text-max-width': 9,
+              'text-allow-overlap': true,
+            },
+            paint: { 'text-color': CHARCOAL, 'text-halo-color': 'rgba(255,255,255,0.95)', 'text-halo-width': 2 },
+          });
           m.addLayer({
             id: 'navy-obstacle-case',
             type: 'line',
@@ -483,6 +522,15 @@ export default function NavyMapVector({
           [e.point.x - 18, e.point.y - 18],
           [e.point.x + 18, e.point.y + 18],
         ];
+        // NAVY-CC-01: a survey post first (survey map only).
+        if (cb.current.onSurveyPointTap && m.getLayer('navy-survey-circles')) {
+          const hit = m.queryRenderedFeatures(box, { layers: ['navy-survey-circles'] });
+          const id = hit[0]?.properties?.id;
+          if (typeof id === 'string') {
+            cb.current.onSurveyPointTap(id);
+            return;
+          }
+        }
         if (cb.current.onVehicleTap && m.getLayer('navy-veh-icons')) {
           const hit = m.queryRenderedFeatures(box, { layers: ['navy-veh-icons'] });
           const id = hit[0]?.properties?.id;
@@ -748,6 +796,22 @@ export default function NavyMapVector({
     setData(map, 'navy-obstacle-icons', icons);
   }, [obstaclesKey, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // NAVY-CC-01: survey posts (circle radius grows by 6 px when selected).
+  const surveyKey = overlayKey(surveyPoints);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const features: GeoJSON.Feature[] = (surveyPoints ?? []).map((p) => {
+      const r = p.radius + (p.selected ? 6 : 0);
+      return {
+        type: 'Feature',
+        properties: { id: p.id, value: p.value, color: p.color, ink: contrastText(p.color), r, sel: !!p.selected, name: p.name ?? '', off: [0, (r + 3) / 11] },
+        geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+      };
+    });
+    setData(map, 'navy-survey', { type: 'FeatureCollection', features });
+  }, [surveyKey, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Initial framing, once there is something to frame.
   useEffect(() => {
     const map = mapRef.current;
@@ -827,6 +891,23 @@ export default function NavyMapVector({
                   onClick={() => cb.current.onVehicleTap?.(v.id)}
                 >
                   {vehicleAria(v)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!!surveyPoints?.length && onSurveyPointTap && (
+          <ul className="absolute left-2 top-2 z-[7] m-0 list-none p-0" aria-label="Postes du relevé">
+            {surveyPoints.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className="sr-only focus:not-sr-only focus:block focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-navyay-charcoal focus:shadow-md focus:outline-none focus:ring-2 focus:ring-navyay-yellow"
+                  data-navy-survey={p.id}
+                  aria-pressed={!!p.selected}
+                  onClick={() => cb.current.onSurveyPointTap?.(p.id)}
+                >
+                  {`${p.name ?? 'Poste'}, ${p.value}`}
                 </button>
               </li>
             ))}

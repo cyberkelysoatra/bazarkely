@@ -7,8 +7,10 @@
  */
 import type { ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, RefreshCw, Settings, Shield, Smartphone, SlidersHorizontal, Store, User } from 'lucide-react';
+import { ChartColumn, LogOut, RefreshCw, Settings, Shield, Smartphone, SlidersHorizontal, Store, User } from 'lucide-react';
 import { APP_VERSION } from '../../../constants/appVersion';
+import { useAppStore } from '../../../stores/appStore';
+import { useSurvey } from '../services/surveyService';
 import { hasNavyNative, isNativeApp } from '../services/nativeApp';
 import { NAVY_APP_PAGE } from '../utils/nativeAppRules';
 import { useNavyProfile } from '../services/navyProfileStore';
@@ -39,6 +41,8 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
   // Phase 3C: a new Android app also puts the dot on "Mise à jour" (inside the app only).
   const appUpdate = useNavyAppUpdate();
   const appUpdateAvailable = appUpdate.inApp && (appUpdate.status === 'available' || appUpdate.status === 'required');
+  const survey = useSurvey();
+  const userId = useAppStore((s) => s.user?.id);
   const approvedDriver = profile.partners.some((p) => p.kind === 'chauffeur' && p.status === 'approved');
   const go = (path: string) => () => {
     onClose();
@@ -54,6 +58,10 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
   }
   entries.push({ key: 'version', icon: RefreshCw, label: 'Mise à jour', onClick: go('/app-version'), trailing: `v${APP_VERSION}`, dot: updateAvailable || appUpdateAvailable });
   entries.push({ key: 'settings', icon: Settings, label: 'Paramètres', onClick: go('/settings') });
+  // NAVY-CC-01: occupation survey, only for the account the server confirmed as NAVY admin.
+  if (survey.isAdmin === true && survey.userId === userId) {
+    entries.push({ key: 'survey', icon: ChartColumn, label: 'Relevé d’occupation', onClick: go('/navy/releve') });
+  }
   if (isAdmin) entries.push({ key: 'admin', icon: Shield, label: 'Administration', onClick: go('/admin') });
   entries.push({ key: 'logout', icon: LogOut, label: 'Déconnexion', onClick: onLogout, danger: true });
 

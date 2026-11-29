@@ -14,6 +14,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { NavyPartnerRow, NavyPartnerSettingsPatch, PartnerDraft } from '../types/partner';
 import type { NavyParcelRow, ParcelCodes, ParcelQueueEntry } from '../types/parcel';
+import type { SurveyCountLocal, SurveyPostLocal, SurveySessionLocal } from '../types/survey';
 
 /**
  * Phase 2A: parcels the account is involved in (sender, recipient, grocer, driver) as
@@ -49,6 +50,9 @@ export class NavyAyDB extends Dexie {
   parcels!: Table<NavyParcelLocal, [string, string]>;
   parcelQueue!: Table<ParcelQueueEntry, string>;
   parcelCodes!: Table<ParcelCodes & { userId: string }, string>;
+  surveyPosts!: Table<SurveyPostLocal, string>;
+  surveySessions!: Table<SurveySessionLocal, string>;
+  surveyCounts!: Table<SurveyCountLocal, string>;
 
   constructor() {
     super('NavyAyDB');
@@ -67,6 +71,19 @@ export class NavyAyDB extends Dexie {
       parcels: '[ownerUserId+id], ownerUserId, id',
       parcelQueue: 'id, userId',
       parcelCodes: 'parcelId, userId',
+    });
+    // NAVY-CC-01: occupation survey of the administrator (additive: existing stores unchanged).
+    this.version(3).stores({
+      partners: 'id, user_id, [user_id+kind]',
+      drafts: 'id, userId, [userId+kind]',
+      pendingPatches: 'id, userId',
+      kv: 'key',
+      parcels: '[ownerUserId+id], ownerUserId, id',
+      parcelQueue: 'id, userId',
+      parcelCodes: 'parcelId, userId',
+      surveyPosts: 'id',
+      surveySessions: 'id, postId, endedAt',
+      surveyCounts: 'id, sessionId, postId, tappedAt',
     });
   }
 }

@@ -104,6 +104,8 @@ export default function NavyMapLeaflet({
   vehiclePosition,
   obstacles,
   draftShape = 'polygon',
+  surveyPoints,
+  onSurveyPointTap,
 }: NavyMapProps) {
   const full = frame === 'full';
   const overlayLayer = useRef<L.LayerGroup | null>(null);
@@ -127,8 +129,10 @@ export default function NavyMapLeaflet({
   const [locateMsg, setLocateMsg] = useState<string | null>(null);
 
   // Latest callbacks, read by Leaflet handlers bound once.
-  const cb = useRef({ onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onMeTap, onShopTap, onVehicleTap, onReady });
-  cb.current = { onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onMeTap, onShopTap, onVehicleTap, onReady };
+  const cb = useRef({ onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onMeTap, onShopTap, onVehicleTap, onReady, onSurveyPointTap });
+  cb.current = { onPinChange, onMapTap, onZoneTap, onDraftChange, draft, onMarkerTap, onMeTap, onShopTap, onVehicleTap, onReady, onSurveyPointTap };
+  // NAVY-CC-01: survey posts (simple circles on the fallback).
+  const surveyLayer = useRef<L.LayerGroup | null>(null);
 
   // Map created once.
   useEffect(() => {
@@ -157,6 +161,7 @@ export default function NavyMapLeaflet({
     obstaclesLayer.current = L.layerGroup().addTo(map);
     linesLayer.current = L.layerGroup().addTo(map);
     overlayLayer.current = L.layerGroup().addTo(map);
+    surveyLayer.current = L.layerGroup().addTo(map);
     const zoomClass = () => elRef.current?.classList.toggle('navy-zlo', map.getZoom() < 15);
     map.on('zoomend', zoomClass);
     zoomClass();
@@ -391,6 +396,26 @@ export default function NavyMapLeaflet({
         .addTo(layer);
     }
   }, [obstaclesKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const surveyKey = overlayKey(surveyPoints);
+  useEffect(() => {
+    const layer = surveyLayer.current;
+    if (!layer) return;
+    layer.clearLayers();
+    for (const p of surveyPoints ?? []) {
+      L.circleMarker([p.lat, p.lng], {
+        radius: p.radius + (p.selected ? 6 : 0),
+        fillColor: p.color,
+        fillOpacity: 0.92,
+        color: p.selected ? CHARCOAL : '#FFFFFF',
+        weight: p.selected ? 4 : 2,
+        bubblingMouseEvents: false,
+      })
+        .bindTooltip(escapeHtml(`${p.name ?? 'Poste'} : ${p.value}`), { direction: 'top' })
+        .on('click', () => cb.current.onSurveyPointTap?.(p.id))
+        .addTo(layer);
+    }
+  }, [surveyKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Initial framing, once there is something to frame.
   useEffect(() => {

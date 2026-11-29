@@ -14,6 +14,9 @@ import NavyAppInstallBanner from './app/NavyAppInstallBanner';
 import NavyAppBackground from './app/NavyAppBackground';
 import NavyFullScreenReminder from './app/NavyFullScreenReminder';
 import { NavyLoader } from './ui/NavyUi';
+// NAVY-CC-01: occupation survey (administrator only, server-checked).
+import NavySurveyRoute from './survey/NavySurveyRoute';
+import NavySurveySync, { NavySurveyBanner } from './survey/NavySurveySync';
 
 const BecomePartnerPage = lazy(() => import('./partner/BecomePartnerPage'));
 const PartnerRequestPage = lazy(() => import('./partner/PartnerRequestPage'));
@@ -43,6 +46,12 @@ const OperatorParcelsPage = lazy(() => import('./operator/OperatorParcelsPage'))
 const OperatorPaymentsPage = lazy(() => import('./operator/OperatorPaymentsPage'));
 // Phase 3B: guided set-up of the Android app (screen-off position, call-like offers)
 const NavyAppSetupPage = lazy(() => import('./app/NavyAppSetupPage'));
+const SurveyHomePage = lazy(() => import('./survey/SurveyHomePage'));
+const SurveyNewPage = lazy(() => import('./survey/SurveyNewPage'));
+const SurveyTapPage = lazy(() => import('./survey/SurveyTapPage'));
+const SurveyEndPage = lazy(() => import('./survey/SurveyEndPage'));
+const SurveyMapPage = lazy(() => import('./survey/SurveyMapPage'));
+const SurveyHistoryPage = lazy(() => import('./survey/SurveyHistoryPage'));
 
 export default function NavyRoutes() {
   return (
@@ -54,6 +63,8 @@ export default function NavyRoutes() {
       <NavyFullScreenReminder />
       <NavyAppInstallBanner />
       <NavyAppBackground />
+      <NavySurveySync />
+      <NavySurveyBanner />
       <Suspense fallback={<NavyLoader />}>
         <Routes>
           <Route index element={<NavyHomePage />} />
@@ -83,6 +94,13 @@ export default function NavyRoutes() {
           <Route path="operatrice/colis" element={<NavyRoleRoute role="operatrice"><OperatorParcelsPage /></NavyRoleRoute>} />
           <Route path="operatrice/paiements" element={<NavyRoleRoute role="operatrice"><OperatorPaymentsPage /></NavyRoleRoute>} />
           <Route path="reglages-appli" element={<NavyAppSetupPage />} />
+          <Route path="releve" element={<NavySurveyRoute><SurveyHomePage /></NavySurveyRoute>} />
+          <Route path="releve/nouveau" element={<NavySurveyRoute><SurveyNewPage /></NavySurveyRoute>} />
+          <Route path="releve/pointage" element={<NavySurveyRoute><SurveyTapPage /></NavySurveyRoute>} />
+          <Route path="releve/fin/:id" element={<NavySurveyRoute><SurveyEndPage /></NavySurveyRoute>} />
+          <Route path="releve/carte" element={<NavySurveyRoute><SurveyMapPage /></NavySurveyRoute>} />
+          <Route path="releve/historique" element={<NavySurveyRoute><SurveyHistoryPage /></NavySurveyRoute>} />
+          <Route path="releve/*" element={<Navigate to="/navy/releve" replace />} />
           <Route path="*" element={<Navigate to="/navy" replace />} />
         </Routes>
       </Suspense>

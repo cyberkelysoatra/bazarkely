@@ -9,7 +9,7 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import type { NavyMapProps } from './navyMapTypes';
 
-export type { NavyMapApi, NavyMapMarker, NavyMapPadding, NavyMapProps, NavyMapShop, NavyMapVehicle } from './navyMapTypes';
+export type { NavyMapApi, NavyMapMarker, NavyMapPadding, NavyMapProps, NavyMapShop, NavyMapSurveyPoint, NavyMapVehicle } from './navyMapTypes';
 
 const NavyMapVector = lazy(() => import('./NavyMapVector'));
 const NavyMapLeaflet = lazy(() => import('./NavyMapLeaflet'));
