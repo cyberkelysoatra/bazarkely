@@ -973,6 +973,8 @@ premier retrait) : table `navy_client_profiles` (chacun sa ligne seulement, RLS 
 une commande préparée sans réseau part au retour avec le même id. **Secours Leaflet** : mêmes
 éléments en rendu simple (route en trait, carrés, véhicules avec prix).
 
+**Partager NAVY ay** (NAVY-CC-02, menu du compte, tous les comptes, site et appli) : partage du téléphone sinon panneau WhatsApp, SMS, copie, QR ; lien `/navy/p/<id>` pour un partenaire validé (parrainage), sinon `/navy`.
+
 ### 🛵 Phase 2C3 — la carte vivante (v3.89.0)
 
 **Positions des chauffeurs (décisions 49, 50)** : tant qu'un chauffeur est « Disponible » (non

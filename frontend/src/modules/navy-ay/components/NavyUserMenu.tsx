@@ -5,9 +5,9 @@
  * there is nothing to install; on the site "Installer l'appli NAVY ay" leads to /navy/app.
  * Rendered by the shared Header ONLY when the NAVY module is active.
  */
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChartColumn, LogOut, RefreshCw, Settings, Shield, Smartphone, SlidersHorizontal, Store, User } from 'lucide-react';
+import { ChartColumn, LogOut, RefreshCw, Settings, Share2, Shield, Smartphone, SlidersHorizontal, Store, User } from 'lucide-react';
 import { APP_VERSION } from '../../../constants/appVersion';
 import { useAppStore } from '../../../stores/appStore';
 import { useSurvey } from '../services/surveyService';
@@ -16,6 +16,9 @@ import { NAVY_APP_PAGE } from '../utils/nativeAppRules';
 import { useNavyProfile } from '../services/navyProfileStore';
 import { NAVY_SETUP_PATH } from './app/NavyAppBackground';
 import { useNavyAppUpdate } from '../services/navyAppUpdate';
+import { useNavyRoles } from '../context/useNavyRoles';
+import { shareText, shareUrl } from '../utils/shareRules';
+import NavySharePanel from './NavySharePanel';
 
 interface Props {
   displayName: string;
@@ -49,7 +52,26 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
     navigate(path);
   };
 
+  // NAVY-CC-02: native share sheet on the web, own panel elsewhere (the Android WebView
+  // has no navigator.share).
+  const { activeRole } = useNavyRoles();
+  const [sharePanel, setSharePanel] = useState<string | null>(null);
+  const share = async () => {
+    const url = shareUrl(profile.partners, userId, activeRole);
+    if (typeof navigator.share === 'function' && !isNativeApp()) {
+      try {
+        await navigator.share({ title: 'NAVY ay', text: shareText(url), url });
+        onClose();
+        return;
+      } catch (e) {
+        if ((e as Error)?.name === 'AbortError') return;
+      }
+    }
+    setSharePanel(url);
+  };
+
   const entries: Entry[] = [{ key: 'grocer', icon: Store, label: 'Mon épicerie de retrait', onClick: go('/navy/mon-epicerie') }];
+  entries.push({ key: 'share', icon: Share2, label: 'Partager NAVY ay', onClick: () => void share() });
   if (isNativeApp() && hasNavyNative() && approvedDriver) {
     entries.push({ key: 'setup', icon: SlidersHorizontal, label: 'Réglages de l’appli', onClick: go(NAVY_SETUP_PATH) });
   }
@@ -103,6 +125,7 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
           );
         })}
       </ul>
+      {sharePanel && <NavySharePanel url={sharePanel} onClose={onClose} />}
     </div>
   );
 }

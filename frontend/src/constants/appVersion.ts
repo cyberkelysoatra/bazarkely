@@ -1,8 +1,18 @@
-export const APP_VERSION = '3.159.1';
-export const APP_VERSION_NAME = 'NAVY ay : relevé d’occupation des bajajs, réservé à l’administrateur (NAVY-CC-01)';
-export const LAST_UPDATED = '2026-11-30';
-export const APP_BUILD_DATE = '2026-11-29';
+export const APP_VERSION = '3.160.0';
+export const APP_VERSION_NAME = 'NAVY ay : bouton Partager NAVY ay (NAVY-CC-02)';
+export const LAST_UPDATED = '2026-12-21';
+export const APP_BUILD_DATE = '2026-12-21';
 export const VERSION_HISTORY = [
+  {
+    version: '3.160.0',
+    date: '2026-12-21',
+    description: 'NAVY ay : bouton Partager NAVY ay (NAVY-CC-02)',
+    changes: [
+      'Menu du compte « Partager NAVY ay », pour tous les comptes, sur le site comme dans l’appli Android',
+      'Partage du téléphone, sinon panneau WhatsApp, SMS, Copier le lien, QR code et lien en clair (fonctionne hors ligne)',
+      'Partenaire validé : le lien mène à sa page publique, l’inscription compte comme son parrainage'
+    ]
+  },
   {
     version: '3.159.1',
     date: '2026-11-30',
