@@ -33,6 +33,18 @@ describe('shareUrl', () => {
     expect(shareUrl(other, ME)).toBe('https://1sakely.org/navy');
     expect(shareUrl(other, undefined)).toBe('https://1sakely.org/navy');
   });
+
+  it('gives the module home to an administrator holding an approved grocery (NAVY-CC-03)', () => {
+    expect(shareUrl([row('g1', 'epicier', 'approved')], ME, 'epicier', true)).toBe('https://1sakely.org/navy');
+  });
+
+  it('gives the module home to an operator who is an approved driver', () => {
+    expect(shareUrl([row('d1', 'chauffeur', 'approved')], ME, 'operatrice', true)).toBe('https://1sakely.org/navy');
+  });
+
+  it('still gives the public page to a real grocer outside the team', () => {
+    expect(shareUrl([row('g1', 'epicier', 'approved')], ME, 'epicier', false)).toBe('https://1sakely.org/navy/p/g1');
+  });
 });
 
 describe('message and links', () => {

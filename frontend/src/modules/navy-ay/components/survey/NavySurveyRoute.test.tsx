@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // src/test/setup.ts replaces react-router-dom by a stub: these tests need the real router.
 vi.unmock('react-router-dom');
+// The account menu reaches the budget database through the NAVY roles (parcels -> sync
+// reconcile). Under the global Dexie stub of setup.ts that class cannot be built.
+vi.mock('../../../../lib/database', () => ({ db: {} }));
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useAppStore } from '../../../../stores/appStore';

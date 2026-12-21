@@ -1,8 +1,17 @@
-export const APP_VERSION = '3.160.0';
-export const APP_VERSION_NAME = 'NAVY ay : bouton Partager NAVY ay (NAVY-CC-02)';
+export const APP_VERSION = '3.160.1';
+export const APP_VERSION_NAME = 'NAVY ay : lien partagé par les comptes de l’équipe (NAVY-CC-03)';
 export const LAST_UPDATED = '2026-12-21';
 export const APP_BUILD_DATE = '2026-12-21';
 export const VERSION_HISTORY = [
+  {
+    version: '3.160.1',
+    date: '2026-12-21',
+    description: 'NAVY ay : lien partagé par les comptes de l’équipe (NAVY-CC-03)',
+    changes: [
+      'Administrateur et opératrices : « Partager NAVY ay » envoie toujours la page d’accueil de NAVY ay, jamais la page d’un profil partenaire d’essai',
+      'Autres partenaires validés : rien ne change, le lien mène à leur page publique'
+    ]
+  },
   {
     version: '3.160.0',
     date: '2026-12-21',

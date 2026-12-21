@@ -54,10 +54,19 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
 
   // NAVY-CC-02: native share sheet on the web, own panel elsewhere (the Android WebView
   // has no navigator.share).
-  const { activeRole } = useNavyRoles();
+  const { activeRole, held } = useNavyRoles();
+  // NAVY-CC-03: a team account never shares a partner page. Anything not known yet (null)
+  // counts as team, so a trial profile is never sent by mistake.
+  const isTeamAccount =
+    isAdmin ||
+    survey.userId !== userId ||
+    survey.isAdmin !== false ||
+    profile.userId !== userId ||
+    profile.isOperator !== false ||
+    held.includes('operatrice');
   const [sharePanel, setSharePanel] = useState<string | null>(null);
   const share = async () => {
-    const url = shareUrl(profile.partners, userId, activeRole);
+    const url = shareUrl(profile.partners, userId, activeRole, isTeamAccount);
     if (typeof navigator.share === 'function' && !isNativeApp()) {
       try {
         await navigator.share({ title: 'NAVY ay', text: shareText(url), url });
