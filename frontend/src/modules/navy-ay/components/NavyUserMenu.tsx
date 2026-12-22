@@ -5,9 +5,9 @@
  * there is nothing to install; on the site "Installer l'appli NAVY ay" leads to /navy/app.
  * Rendered by the shared Header ONLY when the NAVY module is active.
  */
-import { useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChartColumn, LogOut, RefreshCw, Settings, Share2, Shield, Smartphone, SlidersHorizontal, Store, User } from 'lucide-react';
+import { ChartColumn, LogOut, RefreshCw, Settings, Share2, Shield, Smartphone, SlidersHorizontal, Store, User, UserPlus } from 'lucide-react';
 import { APP_VERSION } from '../../../constants/appVersion';
 import { useAppStore } from '../../../stores/appStore';
 import { useSurvey } from '../services/surveyService';
@@ -18,7 +18,13 @@ import { NAVY_SETUP_PATH } from './app/NavyAppBackground';
 import { useNavyAppUpdate } from '../services/navyAppUpdate';
 import { useNavyRoles } from '../context/useNavyRoles';
 import { shareText, shareUrl } from '../utils/shareRules';
+import useOnlineStatus from '../../../hooks/useOnlineStatus';
+import { loadMyReferral, useMyReferral } from '../services/referralService';
+import { canAddReferrer } from '../utils/referralRules';
 import NavySharePanel from './NavySharePanel';
+
+// Loaded on demand: it carries the QR scanner, too heavy for the shared header.
+const NavyReferrerPanel = lazy(() => import('./NavyReferrerPanel'));
 
 interface Props {
   displayName: string;
@@ -79,8 +85,19 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
     setSharePanel(url);
   };
 
+  // NAVY-CC-04: a new account without referrer can still name the partner who invited it.
+  // Already answered in this session = no request.
+  const online = useOnlineStatus();
+  const mine = useMyReferral();
+  const [referrerPanel, setReferrerPanel] = useState(false);
+  useEffect(() => {
+    if (userId && online) void loadMyReferral(userId);
+  }, [userId, online]);
+  const canName = online && mine.userId === userId && canAddReferrer(mine.referral);
+
   const entries: Entry[] = [{ key: 'grocer', icon: Store, label: 'Mon épicerie de retrait', onClick: go('/navy/mon-epicerie') }];
   entries.push({ key: 'share', icon: Share2, label: 'Partager NAVY ay', onClick: () => void share() });
+  if (canName) entries.push({ key: 'referrer', icon: UserPlus, label: 'Qui m’a invité ?', onClick: () => setReferrerPanel(true) });
   if (isNativeApp() && hasNavyNative() && approvedDriver) {
     entries.push({ key: 'setup', icon: SlidersHorizontal, label: 'Réglages de l’appli', onClick: go(NAVY_SETUP_PATH) });
   }
@@ -135,6 +152,11 @@ export default function NavyUserMenu({ displayName, isAdmin, updateAvailable, on
         })}
       </ul>
       {sharePanel && <NavySharePanel url={sharePanel} onClose={onClose} />}
+      {referrerPanel && userId && (
+        <Suspense fallback={null}>
+          <NavyReferrerPanel userId={userId} onClose={onClose} />
+        </Suspense>
+      )}
     </div>
   );
 }

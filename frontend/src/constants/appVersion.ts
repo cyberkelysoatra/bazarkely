@@ -1,8 +1,18 @@
-export const APP_VERSION = '3.160.1';
-export const APP_VERSION_NAME = 'NAVY ay : lien partagé par les comptes de l’équipe (NAVY-CC-03)';
-export const LAST_UPDATED = '2026-12-21';
-export const APP_BUILD_DATE = '2026-12-21';
+export const APP_VERSION = '3.161.0';
+export const APP_VERSION_NAME = 'NAVY ay : parrainage fiable (NAVY-CC-04)';
+export const LAST_UPDATED = '2026-12-22';
+export const APP_BUILD_DATE = '2026-12-22';
 export const VERSION_HISTORY = [
+  {
+    version: '3.161.0',
+    date: '2026-12-22',
+    description: 'NAVY ay : parrainage fiable (NAVY-CC-04)',
+    changes: [
+      'Page publique d’un partenaire : le parrain est retenu dès l’ouverture de la page, sans toucher « Rejoindre NAVY ay »',
+      'Menu du compte « Qui m’a invité ? », pendant les 7 jours qui suivent l’inscription et sans parrain : scanner le QR du partenaire ou coller son lien',
+      'Parrainage compté pour les comptes de moins de 7 jours seulement, contrôlé par le serveur ; le premier parrain enregistré reste'
+    ]
+  },
   {
     version: '3.160.1',
     date: '2026-12-21',

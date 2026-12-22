@@ -29,6 +29,7 @@ import type {
 import { documentPath, normalizePlate, SLOT_COLUMN } from '../utils/partnerRules';
 import { getNavyProfile, resetNavyProfile, setNavyProfile } from './navyProfileStore';
 import { flushDriverStatus } from './driverService';
+import { loadMyReferral, resetMyReferral } from './referralService';
 
 // The generated Database type does not know the navy_* tables yet.
 const db = supabase as any;
@@ -162,6 +163,7 @@ export function refreshNavyProfile(userId: string): Promise<void> {
       if (getNavyProfile().userId === userId) setNavyProfile({ serverChecked: checked || getNavyProfile().serverChecked });
 
       await recordPendingReferral();
+      void loadMyReferral(userId);
       if (getNavyProfile().isOperator) void refreshPendingCount();
     } catch (err) {
       console.warn('⚠️ [navy] profile refresh deferred:', errText(err));
@@ -458,7 +460,11 @@ export function rememberReferrer(partnerId: string) {
   }
 }
 
-/** Record the referral once, after sign-in (server ignores a second attempt). */
+/**
+ * Record the remembered referral, once signed in. Any answer of the server (true, or false:
+ * account too old, already referred, partner not valid) forgets the key; a network failure
+ * keeps it for the next refresh.
+ */
 export async function recordPendingReferral(): Promise<void> {
   let referrer: string | null = null;
   try {
@@ -468,16 +474,39 @@ export async function recordPendingReferral(): Promise<void> {
   }
   if (!referrer || !isOnline()) return;
   try {
-    const { error } = (await withTimeout(
-      db.rpc('navy_record_referral', { p_referrer_partner_id: referrer }),
-      6000,
-      'navy-referral'
-    )) as any;
-    // Recorded, already recorded, or not a valid referrer: nothing more to do.
+    const { data, error } = await callRecordReferral(referrer);
     if (!error || error.code === '22P02') localStorage.removeItem(REFERRER_KEY);
+    if (!error && data === true) resetMyReferral();
   } catch {
     /* retried at the next refresh */
   }
+}
+
+async function callRecordReferral(partnerId: string): Promise<{ data: unknown; error: { code?: string } | null }> {
+  return (await withTimeout(
+    db.rpc('navy_record_referral', { p_referrer_partner_id: partnerId }) as Promise<any>,
+    6000,
+    'navy-referral'
+  )) as any;
+}
+
+export type ReferralOutcome = { kind: 'recorded'; name: string | null } | { kind: 'refused' } | { kind: 'failed' };
+
+/** NAVY-CC-04: the invited person names the referrer (scanned QR or pasted link). */
+export async function submitReferrer(userId: string, partnerId: string): Promise<ReferralOutcome> {
+  let answer: boolean | null = null;
+  try {
+    const { data, error } = await callRecordReferral(partnerId);
+    if (!error) answer = data === true;
+  } catch {
+    /* a timeout is not a failure: the server is asked again just below */
+  }
+  if (answer === null && !isOnline()) return { kind: 'failed' };
+  resetMyReferral();
+  const mine = await loadMyReferral(userId);
+  if (answer === true) return { kind: 'recorded', name: mine?.referrerName ?? null };
+  if (answer === false) return { kind: 'refused' };
+  return mine?.hasReferrer ? { kind: 'recorded', name: mine.referrerName } : { kind: 'failed' };
 }
 
 // ------------------------------------------------------------------ helpers for screens

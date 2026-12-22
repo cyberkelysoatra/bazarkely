@@ -3,14 +3,15 @@
  * sign-in. Shows only what navy_public_partner() returns for an APPROVED partner:
  * type, name and, for a driver, vehicle type and plate. Never a document, a phone
  * number or a NIF. Unknown or not approved → neutral message, no detail.
- * "Rejoindre NAVY ay" remembers the referrer, then goes to /navy (sign-in first).
+ * The referrer is remembered as soon as the approved partner is found (NAVY-CC-04), and
+ * sent at once when the person is already signed in. "Rejoindre NAVY ay" goes to /navy.
  */
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BadgeCheck, CircleHelp, Store, Truck, UserPlus, WifiOff } from 'lucide-react';
 import { supabase, withTimeout } from '../../../lib/supabase';
 import type { NavyPublicPartner } from '../types/partner';
-import { rememberReferrer } from '../services/partnerService';
+import { recordPendingReferral, rememberReferrer } from '../services/partnerService';
 import { VEHICLE_LABELS } from '../utils/partnerRules';
 import { NavyWordmark } from './NavyLogo';
 import { btnPrimary } from './ui/NavyUi';
@@ -41,6 +42,13 @@ export default function PublicPartnerPage() {
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : null;
         setState(row ? { kind: 'found', partner: row } : { kind: 'unknown' });
+        if (row) {
+          rememberReferrer(id);
+          void supabase.auth
+            .getSession()
+            .then(({ data: s }) => (s.session ? recordPendingReferral() : undefined))
+            .catch(() => undefined);
+        }
       } catch {
         if (!cancelled) setState({ kind: navigator.onLine ? 'unknown' : 'offline' });
       }
@@ -49,11 +57,6 @@ export default function PublicPartnerPage() {
       cancelled = true;
     };
   }, [id]);
-
-  const join = () => {
-    if (state.kind === 'found') rememberReferrer(id);
-    navigate('/navy');
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-navyay-charcoal selection:bg-navyay-yellow selection:text-navyay-charcoal">
@@ -114,10 +117,15 @@ export default function PublicPartnerPage() {
             )}
           </section>
 
-          <button type="button" onClick={join} className={`${btnPrimary} mt-6 w-full`}>
+          <button type="button" onClick={() => navigate('/navy')} className={`${btnPrimary} mt-6 w-full`}>
             <UserPlus className="w-5 h-5" aria-hidden="true" />
             Rejoindre NAVY ay
           </button>
+          {state.kind === 'found' && (
+            <p className="mt-3 text-center text-sm font-medium text-pretty">
+              Inscrivez-vous ici avant d’installer l’appli : votre parrain sera bien enregistré.
+            </p>
+          )}
           <p className="mt-3 text-center text-sm text-navyay-charcoal/75">
             Envoyer un petit colis à Nosy Be, déposé et retiré dans une épicerie près de chez vous.
           </p>

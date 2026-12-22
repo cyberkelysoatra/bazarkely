@@ -660,8 +660,13 @@ tranche × tranches de 5 km entamées). Un tarif s'applique aux commandes suivan
 (téléchargement PNG prêt à imprimer, immatriculation en gros pour un chauffeur). Page publique
 **sans connexion** : type, nom, et pour un chauffeur type de véhicule + immatriculation, via
 `navy_public_partner` (partenaire **validé** uniquement ; jamais de pièce, téléphone ou NIF).
-« Rejoindre NAVY ay » garde le parrain, enregistré une seule fois après connexion
-(`navy_referrals`, via `navy_record_referral`).
+
+**Parrainage** (NAVY-CC-04) : la page publique retient le parrain dès qu'elle a trouvé le partenaire
+validé (clé `navy_referrer_partner_id` du navigateur), puis l'envoie une fois la personne connectée
+(`navy_referrals`, via `navy_record_referral`). Le serveur n'accepte qu'un compte créé depuis **moins
+de 7 jours** (`auth.users.created_at`), jamais son propre profil, et le premier parrain reste. Rattrapage :
+menu du compte « Qui m'a invité ? » (QR scanné ou lien collé), visible seulement si `navy_my_referral()`
+répond « sans parrain » avec une date limite future ; une seule lecture par session, masqué hors ligne.
 
 **Matrice d'accès aux données (serveur, RLS activée et forcée)**
 | Donnée | Titulaire | Opératrice / admin | Autre compte | Anonyme |
