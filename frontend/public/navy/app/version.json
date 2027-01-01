@@ -1,12 +1,12 @@
 {
-  "version": "1.2.1",
+  "version": "1.3.0",
   "apkUrl": "https://github.com/cyberkelysoatra/bazarkely/releases/latest/download/navy-ay.apk",
-  "apkSizeBytes": 4529343,
-  "publishedAt": "2026-09-29T21:11:53Z",
-  "version_code": 10201,
-  "sha256": "a0da26763cb47deec1b7ed9a89dc324ebcb665daadf3c261ae2bf805e68ee111",
-  "size_bytes": 4529343,
-  "apk_url": "https://github.com/cyberkelysoatra/bazarkely/releases/download/navy-android-v1.2.1/navy-ay.apk",
-  "notes_fr": "Vérification de la mise à jour automatique.",
+  "apkSizeBytes": 4529475,
+  "publishedAt": "2027-01-01T19:52:32Z",
+  "version_code": 10300,
+  "sha256": "779df502935475a3ebce0c25f83fb3de0a5942738bdf289a165ea822be6bc813",
+  "size_bytes": 4529475,
+  "apk_url": "https://github.com/cyberkelysoatra/bazarkely/releases/download/navy-android-v1.3.0/navy-ay.apk",
+  "notes_fr": "L'appareil photo marche dans l'appli : photographiez les façades pour le jeu « La course ».\nLe scan des QR codes peut aussi utiliser l'appareil photo.\nAndroid demande votre accord la première fois.",
   "minimum_version": "1.0.0"
 }
