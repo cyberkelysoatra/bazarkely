@@ -58,6 +58,9 @@ writeFileSync(packagePath, JSON.stringify(packageJson, null, 4) + '\n');
 // Same version for the offline copy of the game (public/jeu/sw.js, NAVY-CC-05)
 const gameSwPath = join(__dirname, '../public/jeu/sw.js');
 writeFileSync(gameSwPath, readFileSync(gameSwPath, 'utf8').replace(/const VERSION = '[^']+'/, `const VERSION = '${newVersion}'`));
+// Its files are asked with ?v=<version>: Cloudflare lets browsers keep .js and .css for 4 hours.
+const gamePagePath = join(__dirname, '../public/jeu/index.html');
+writeFileSync(gamePagePath, readFileSync(gamePagePath, 'utf8').replace(/\?v=\d+\.\d+\.\d+"/g, `?v=${newVersion}"`));
 
 console.log(`Version bumped to ${newVersion} (${bumpType})`);
 console.log(`Build date: ${today}`);

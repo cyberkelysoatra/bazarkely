@@ -23,7 +23,8 @@ export const onRequest = async (context: any): Promise<Response> => {
   const page: Response = await env.ASSETS.fetch(new Request(new URL('/jeu/', url).toString()));
   if (!page.ok) return next();
   const headers = new Headers(page.headers);
-  headers.set('Cache-Control', 'no-cache');
+  // no-transform: Cloudflare must not inject its audience measurement script (no tracking in the game).
+  headers.set('Cache-Control', 'no-cache, no-transform');
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'DENY');

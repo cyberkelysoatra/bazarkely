@@ -106,7 +106,7 @@
 # NAVY ay, la course (NAVY-CC-05) : page du jeu, son service worker (portée /jeu/) et ses fichiers, sans
 # empreinte dans leur nom, donc toujours revalidés. Une règle par fichier : aucun motif qui en chevauche un autre.
 /jeu/
-  Cache-Control: no-cache
+  Cache-Control: no-cache, no-transform
 
 /jeu/sw.js
   Cache-Control: no-cache

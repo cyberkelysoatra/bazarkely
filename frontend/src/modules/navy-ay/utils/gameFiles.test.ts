@@ -22,6 +22,8 @@ describe('service worker of the game', () => {
     const page = readFileSync(join(DIR, 'index.html'), 'utf8');
     const used = [...page.matchAll(/<(?:script|img|link rel="stylesheet")[^>]*?(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     expect(used.length).toBeGreaterThan(3);
-    for (const u of used) expect(sw).toContain(`'${u}'`);
+    for (const u of used) expect(sw).toContain(`'${u.split('?')[0]}'`);
+    // Files of the game are asked with the version of the app; the browser may keep them for hours.
+    expect(used.filter((u) => u.startsWith('/jeu/') && !u.endsWith(`?v=${APP_VERSION}`))).toEqual([]);
   });
 });

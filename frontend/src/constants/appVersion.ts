@@ -1,8 +1,17 @@
-export const APP_VERSION = '3.162.0';
+export const APP_VERSION = '3.162.1';
 export const APP_VERSION_NAME = 'NAVY ay : le jeu de course (NAVY-CC-05)';
 export const LAST_UPDATED = '2027-01-01';
 export const APP_BUILD_DATE = '2027-01-01';
 export const VERSION_HISTORY = [
+  {
+    version: '3.162.1',
+    date: '2027-01-01',
+    description: 'NAVY ay : le jeu sans aucune mesure d’audience (NAVY-CC-05)',
+    changes: [
+      'Page du jeu : le script de mesure d’audience ajouté par l’hébergeur n’y est plus inséré',
+      'Fichiers du jeu demandés avec le numéro de version : jamais deux versions mélangées'
+    ]
+  },
   {
     version: '3.162.0',
     date: '2027-01-01',

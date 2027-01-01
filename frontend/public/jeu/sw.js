@@ -7,7 +7,7 @@
  * - activate: removes only the other jeu-* caches
  * - an HTML answer is never kept in place of a file (P48); navigations to a file address are not answered
  * - other origins are never touched */
-const VERSION = '3.162.0';
+const VERSION = '3.162.1';
 const CACHE = 'jeu-' + VERSION;
 const PAGE = '/jeu/';
 // Every file of public/jeu/ except this one and the link preview image.
