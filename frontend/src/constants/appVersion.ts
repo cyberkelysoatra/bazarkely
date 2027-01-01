@@ -1,8 +1,18 @@
-export const APP_VERSION = '3.161.0';
-export const APP_VERSION_NAME = 'NAVY ay : parrainage fiable (NAVY-CC-04)';
-export const LAST_UPDATED = '2026-12-22';
-export const APP_BUILD_DATE = '2026-12-22';
+export const APP_VERSION = '3.162.0';
+export const APP_VERSION_NAME = 'NAVY ay : le jeu de course (NAVY-CC-05)';
+export const LAST_UPDATED = '2027-01-01';
+export const APP_BUILD_DATE = '2027-01-01';
 export const VERSION_HISTORY = [
+  {
+    version: '3.162.0',
+    date: '2027-01-01',
+    description: 'NAVY ay : le jeu de course (NAVY-CC-05)',
+    changes: [
+      'Nouvelle page publique 1sakely.org/jeu : course en tuk-tuk, kart ou scooter dans les vraies rues de Hell-Ville, sans compte, jouable hors ligne après une première ouverture',
+      'Circuits, photos, morceaux et records gardés sur le téléphone seulement',
+      'Menu du compte « Jouer » et carte « En attendant votre colis » sur le suivi d’un colis, jamais proposés à un chauffeur disponible ou en course'
+    ]
+  },
   {
     version: '3.161.0',
     date: '2026-12-22',

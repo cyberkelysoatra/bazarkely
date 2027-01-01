@@ -55,6 +55,10 @@ const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
 packageJson.version = newVersion;
 writeFileSync(packagePath, JSON.stringify(packageJson, null, 4) + '\n');
 
+// Same version for the offline copy of the game (public/jeu/sw.js, NAVY-CC-05)
+const gameSwPath = join(__dirname, '../public/jeu/sw.js');
+writeFileSync(gameSwPath, readFileSync(gameSwPath, 'utf8').replace(/const VERSION = '[^']+'/, `const VERSION = '${newVersion}'`));
+
 console.log(`Version bumped to ${newVersion} (${bumpType})`);
 console.log(`Build date: ${today}`);
 console.log('');

@@ -103,6 +103,30 @@
 /releve/precache.json
   Cache-Control: no-cache
 
+# NAVY ay, la course (NAVY-CC-05) : page du jeu, son service worker (portée /jeu/) et ses fichiers, sans
+# empreinte dans leur nom, donc toujours revalidés. Une règle par fichier : aucun motif qui en chevauche un autre.
+/jeu/
+  Cache-Control: no-cache
+
+/jeu/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /jeu/
+
+/jeu/jeu.css
+  Cache-Control: no-cache
+
+/jeu/jeu.js
+  Cache-Control: no-cache
+
+/jeu/donnees.js
+  Cache-Control: no-cache
+
+/jeu/three.min.js
+  Cache-Control: no-cache
+
+/jeu/og-jeu-v1.jpg
+  Cache-Control: no-cache
+
 # PUDi (v3.95.0) : documents publics du PUDi (PDF), jamais mis en cache hors ligne par le SW.
 /pudi/documents/*
   Content-Type: application/pdf

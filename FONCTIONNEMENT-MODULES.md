@@ -980,6 +980,8 @@ une commande préparée sans réseau part au retour avec le même id. **Secours 
 
 **Partager NAVY ay** (NAVY-CC-02, menu du compte, tous les comptes, site et appli) : partage du téléphone sinon panneau WhatsApp, SMS, copie, QR ; lien `/navy/p/<id>` pour un partenaire validé (parrainage), sinon `/navy`.
 
+**Le jeu « La course »** (NAVY-CC-05, v3.162.0) : page publique `/jeu/`, sans compte, fichiers statiques de `frontend/public/jeu/` (pas de construction ; `jeu.js` se modifie directement), service worker propre (`jeu-<version>`, liste de fichiers et version contrôlées par `gameFiles.test.ts`, version posée par `npm run version:*`). Aucune table, aucune requête Supabase : circuits, photos, morceaux et records restent sur le téléphone. Deux entrées : « Jouer » dans le menu du compte, et la carte « En attendant votre colis » du suivi (expéditeur ou destinataire, jamais si un geste est attendu). Règles dans `utils/gameRules.ts` : jamais proposé à un chauffeur validé disponible, en course ou dans un état inconnu, car ouvrir `/jeu/` ferme la page qui envoie sa position. Commandes de test `window.__k` sur `localhost` seulement.
+
 ### 🛵 Phase 2C3 — la carte vivante (v3.89.0)
 
 **Positions des chauffeurs (décisions 49, 50)** : tant qu'un chauffeur est « Disponible » (non

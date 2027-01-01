@@ -70,6 +70,7 @@ import { VEHICLE_LABELS } from '../../utils/partnerRules';
 import { CATEGORY_LABELS, formatKm, MAX_DECLARED_VALUE, PAYMENT_LABELS, parcelErrorMessage, SUPPLEMENT_LABELS } from '../../utils/parcelRules';
 import { NavyNotifyPrompt, NavyQrScanner, ParcelCode, ParcelMilestones, ParcelStatusBadge, ParcelTimeline, partnerIdFromQr } from './ParcelUi';
 import GrocerPicker from './GrocerPicker';
+import WaitingGameCard from './WaitingGameCard';
 import ParcelMapFrame from '../client/ParcelMapFrame';
 import { offerRingLeft } from '../../utils/clientRules';
 import PhotoField from '../ui/PhotoField';
@@ -731,6 +732,8 @@ export default function ParcelDetailPage() {
           )}
         </NavyCard>
       )}
+
+      <WaitingGameCard parcel={parcel} userId={userId} justCreated={!!params.get('nouveau')} />
 
       <NavyCard className="p-4 space-y-2 text-sm">
         <Row label="Départ" value={`${parcel.depot_name ?? '—'}${zoneName(zones, parcel.depot_zone_id) ? ` (${zoneName(zones, parcel.depot_zone_id)})` : ''}`} />

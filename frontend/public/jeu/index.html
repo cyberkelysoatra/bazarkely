@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>NAVY ay, la course</title>
+<meta name="description" content="En tuk-tuk, kart ou scooter dans les vraies rues de Hell-Ville, à Nosy Be. Gratuit, sans compte.">
+<link rel="canonical" href="https://1sakely.org/jeu/">
+<meta name="theme-color" content="#2e2e2e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NAVY ay">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://1sakely.org/jeu/">
+<meta property="og:title" content="NAVY ay, la course">
+<meta property="og:description" content="En tuk-tuk, kart ou scooter dans les vraies rues de Hell-Ville, à Nosy Be. Gratuit, sans compte.">
+<meta property="og:image" content="https://1sakely.org/jeu/og-jeu-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Course en tuk-tuk dans une rue dessinée de Hell-Ville, à Nosy Be">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NAVY ay, la course">
+<meta name="twitter:description" content="En tuk-tuk, kart ou scooter dans les vraies rues de Hell-Ville, à Nosy Be. Gratuit, sans compte.">
+<meta name="twitter:image" content="https://1sakely.org/jeu/og-jeu-v1.jpg">
+<meta name="twitter:image:alt" content="Course en tuk-tuk dans une rue dessinée de Hell-Ville, à Nosy Be">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="/jeu/jeu.css">
+</head><body>
+<main id="ph"><canvas id="gl"></canvas>
+<section class="sc on" id="home"><div><img id="lg" src="/navy-ay/NAVYay_long_couleur.svg" alt="NAVY ay"><h1>La course</h1><p>La course dans les vraies rues de <span style="white-space:nowrap">Hell-Ville</span>. Ton téléphone est le volant.</p><div class="row" style="max-width:400px"><button id="new">Créer un circuit</button><button id="ville">Photos de la ville</button><button class="lk" id="reg">Réglages</button><button class="lk" id="cre" style="flex:none">Crédits</button><button class="lk" id="par">Partager le jeu</button><button class="lk" id="nav">Retour à NAVY ay</button></div></div><div id="list"></div><p id="hI" role="status" hidden></p></section>
+<section class="sc ed" id="edit"><div class="map"><canvas id="m1"></canvas><div class="tip" id="tip1"></div><div class="attr">© OpenStreetMap</div></div>
+<div class="side"><div class="hd"><h2>Ton circuit</h2><button data-go="home">Retour</button></div><div class="st"><div><b id="eL">0 m</b><span>longueur</span></div><div><b id="eV">0</b><span>virages</span></div><div><b id="eT">0 %</b><span>de terre</span></div></div><p class="msg" id="eM" role="status"></p><div class="sp"></div>
+<div class="row"><button id="undo">Annuler un point</button><button id="auto">Propose-moi</button></div><button id="close" class="go">Fermer la boucle</button></div></section>
+<section class="sc ed" id="photo"><div class="map"><canvas id="m2"></canvas><div class="tip" id="tip2"></div><div class="attr">© OpenStreetMap</div></div>
+<div class="side"><div class="hd"><h2 id="pN">Photos</h2><button data-go="home">Retour</button></div><b id="pC"></b><p style="font-weight:500">Vos photos restent sur ce téléphone.</p><div style="height:12px;flex:none;border-radius:9px;background:#e6e6e3;overflow:hidden"><div id="pB" style="height:100%;background:var(--ok)"></div></div>
+<div class="leg"><span><i style="background:#e9b824"></i>fonds libres</span><span><i style="background:#16834f"></i>joueurs</span><span><i style="background:#8a5cd0"></i>à trier</span></div><div class="sp"></div>
+<button class="red" id="walk">Photographier en marchant</button><div class="row"><label class="btn" id="lp">Une photo<input type="file" id="fp" accept="image/*" hidden></label><label class="btn">Une vidéo<input type="file" id="fv" accept="video/*" hidden></label></div><button id="tri" hidden></button><button class="go" id="make">Assembler le circuit</button></div></section>
+<section class="sc" id="cap"><video id="vd" muted playsinline></video><div id="fl"></div><div id="cI"><div><div id="cN">0</div><b>photos</b></div><p id="cT" role="status"></p><canvas id="cm" width="260" height="260"></canvas></div>
+<div id="cB"><div class="seg" id="cS"><button data-v="-1">Façades à gauche</button><button data-v="1" class="on">À droite</button></div><button id="cR">Changer de sens</button><button class="red" id="cE">Terminer</button></div></section>
+<section class="sc ov" id="sheet"><div class="card"><div class="two"><canvas id="pv" width="384" height="288"></canvas><div><h2>Vérifie la photo</h2><p>Touche un visage ou une plaque pour le flouter.</p><div class="seg" id="ty"><button data-t="f">Façade</button><button data-t="p">Panneau</button></div><label class="chk"><input type="checkbox" id="ct" checked>Style dessin animé</label><label class="chk"><input type="checkbox" id="cs">J'ai pris cette photo et j'accepte qu'elle serve au jeu.</label><div class="row"><button id="pX">Annuler</button><button id="pO" class="go" disabled>Garder</button></div></div></div></div></section>
+<section class="sc ov" id="sort"><div class="card"><div class="hd"><h2>Photos à trier</h2><button class="go" id="sD" style="background:var(--sun)">Terminé</button></div><p>Refuse toute image où un visage ou une plaque se reconnaît, ou floute-la. En acceptant, tu confirmes l'accord de son auteur.</p><div id="sl"></div></div></section>
+<section class="sc ov" id="build"><div class="card"><h2 id="bH">Assemblage</h2><ul id="steps"></ul><div class="row"><button id="bB">Photos</button><button id="bG" class="go" disabled>Courir</button></div></div></section>
+<section class="sc ov" id="opts"><div class="card"><div class="hd"><h2>Réglages</h2><button data-go="home">Fermer</button></div><div class="two"><div><b>Sensibilité du volant</b><div class="seg" id="oS"><button data-v="20">Douce</button><button data-v="12">Normale</button><button data-v="8">Vive</button><button data-v="5">Très vive</button></div><b>Beauté du décor</b><div class="seg" id="oG"><button data-v="1">Léger</button><button data-v="2">Beau</button><button data-v="3">Très beau</button></div><b>Effet des chocs</b><div class="seg" id="oD"><button data-v="0">Visuel</button><button data-v="1">Normal</button><button data-v="2">Sévère</button></div></div><div><b>Accélérateur</b><div class="seg" id="oA"><button data-v="0">Pédale</button><button data-v="1">Automatique</button></div><b>Musique</b><div class="seg" id="oMu"><button data-v="0">Coupée</button><button data-v="1">Douce</button><button data-v="2">Rythmée</button><button data-v="3">Mes morceaux</button></div><div id="oP" hidden><div id="oL"></div><button id="oJ">Ajouter un morceau</button><input type="file" id="fm" accept="audio/*,.mp3" multiple hidden></div><label class="chk" style="gap:10px">Volume<input type="range" id="oW" min="0" max="100" step="5" style="flex:1;min-width:0;height:40px;accent-color:#16834f" aria-label="Volume de la musique"></label><div class="row" style="gap:2px 14px"><label class="chk"><input type="checkbox" id="oSo">Moteur et route</label><label class="chk"><input type="checkbox" id="oV">Vibrations</label><label class="chk"><input type="checkbox" id="oF">Mon fantôme</label></div><button id="oT">Tester inclinaison et vibration</button><p id="oM" role="status"></p><p id="oNi" style="font-weight:500"></p><p style="font-weight:500">« Léger » : pour un téléphone modeste. « Visuel » : les morceaux tombent, le véhicule garde sa force.</p><button id="oE">Effacer mes circuits et mes photos</button><p style="font-weight:500">Efface aussi les morceaux ajoutés. Tout est gardé sur ce téléphone seulement.</p></div></div></div></section>
+<section class="sc ov" id="cred"><div class="card"><div class="hd"><h2>Crédits</h2><button data-go="home">Fermer</button></div><p>Tout le décor est dessiné. Les bâtiments connus le sont d'après des photos sous licence libre. Les images dérivées des photos CC BY-SA restent sous la même licence. Carte © OpenStreetMap, Protomaps.</p><div id="cl"></div></div></section>
+<section class="sc" id="hud"><div id="vit"></div><div id="hF"></div><div id="hP"></div><div id="hL"></div><div id="hD"><i><b id="hB"></b></i><span id="hS"></span></div><canvas id="mm" width="208" height="208"></canvas><div id="hM" role="status"></div><div id="hW"></div><button id="kC">Recentrer</button><button id="kV"></button><button id="kM" aria-label="Musique">♪</button><button id="kQ">Quitter</button><div id="hG" hidden></div>
+<svg id="wh" viewBox="0 0 64 64"><g id="wg" fill="none" stroke="#fff" stroke-width="6"><circle cx="32" cy="32" r="26"/><path d="M6 32h52M32 32v26"/></g><circle cx="32" cy="32" r="7" fill="#e9b824"/></svg>
+<button class="pad" id="kB">Frein</button><button class="pad" id="kI"></button><button class="pad" id="kG">Gaz</button>
+<div id="pz" role="dialog" aria-label="Pause" hidden><h2>Pause</h2><button class="go" id="pR">Reprendre</button><button id="pQ">Quitter</button></div></section>
+<section class="sc" id="gar"><div class="hd"><h2>Choisis ton véhicule</h2><div class="row"><button data-go="home">Retour</button><button class="go" id="gG">Courir</button></div></div><div id="vc"></div></section>
+<section class="sc ov" id="end"><div class="card"><div class="two"><div><h2 id="eH" style="font-size:30px"></h2><div id="eS" role="img"></div><p id="eR"></p><p id="eD"></p><p id="eN" style="font-weight:500"></p><div class="row"><button data-go="home">Accueil</button><button id="chg">Véhicule</button><button class="go" id="again">Rejouer</button></div></div><ul id="rk"></ul></div></div></section>
+</main>
+<script src="/jeu/three.min.js"></script>
+<script src="/jeu/donnees.js"></script>
+<script src="/jeu/jeu.js"></script>
+</body></html>

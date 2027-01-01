@@ -149,6 +149,27 @@ function releveEntry(): Plugin {
   }
 }
 
+/**
+ * "NAVY ay, la course" (public/jeu/, served under /jeu, NAVY-CC-05): static files, no build.
+ * Dev and preview servers serve its page for /jeu and /jeu/<route>, like functions/jeu/_middleware.ts.
+ */
+function jeuEntry(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    const path = (req.url ?? '').split('?')[0]
+    if (path === '/jeu' || (path.startsWith('/jeu/') && !/\.[a-z0-9]+$/i.test(path))) req.url = '/jeu/index.html'
+    next()
+  }
+  return {
+    name: 'jeu-entry',
+    configureServer(server) {
+      server.middlewares.use(rewrite)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite)
+    }
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => {
   // `vite build` always ships the production React, whatever NODE_ENV says. The Cloudflare
@@ -176,7 +197,8 @@ export default defineConfig(({ command }) => {
         // Validation client (/validation, VALIDCLIENT-CC-02): same, own service worker.
         // Mon business plan (/plan, NEC-CC-01): same, own service worker.
         // Relevé terrain (/releve, RELEVE-CC-03): same, own service worker.
-        globIgnores: ['**/node_modules/**/*', 'pudi/**', 'validation/**', 'plan/**', 'releve/**'],
+        // NAVY ay, la course (/jeu, NAVY-CC-05): same, own service worker.
+        globIgnores: ['**/node_modules/**/*', 'pudi/**', 'validation/**', 'plan/**', 'releve/**', 'jeu/**'],
         rollupFormat: 'iife',
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024, // 6 MB (cœur Tesseract simd-lstm ~3.9 MB)
       },
@@ -264,7 +286,8 @@ export default defineConfig(({ command }) => {
     pudiEntry(),
     validationEntry(),
     planEntry(),
-    releveEntry()
+    releveEntry(),
+    jeuEntry()
   ],
   base: '/',
         server: {
