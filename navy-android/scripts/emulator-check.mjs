@@ -3,7 +3,7 @@
 // Talks to the app WebView through the Chrome DevTools protocol forwarded by adb
 // (debug build: WebView debugging is on). Prints one JSON line per check, exits 1 on failure.
 //
-// Usage: node scripts/emulator-check.mjs <debug|native|oldwebview|release|update|intent>
+// Usage: node scripts/emulator-check.mjs <debug|native|oldwebview|release|update|intent|camera>
 import { execSync } from 'node:child_process';
 
 const APP = 'com.cyberkely.navyay';
@@ -379,9 +379,43 @@ async function intentChecks() {
   record("3C Chrome, app absent: back on the page with \"L'appli n'est pas sur ce téléphone\"", back.ok, { tapped2, back, resumed: resumedActivity() });
 }
 
+// ---- NAVY-CC-05: camera of the game page inside the app --------------------------------
+// The Android questions are answered like a person would (camera, then position).
+async function openGameCamera() {
+  adb(`shell pm clear ${APP}`);
+  launch();
+  await waitFor(`location.href`, (v) => typeof v === 'string' && v.startsWith('https://1sakely.org/navy'), 30);
+  await evaluate(`(location.assign('/jeu/'), true)`).catch(() => undefined);
+  const ready = await waitFor(`location.pathname === '/jeu/' && document.querySelectorAll('#list .it').length > 0`, (v) => v === true, 40, 3000);
+  await evaluate(`(window.__hid = [], document.addEventListener('visibilitychange', () => window.__hid.push(document.hidden)), document.getElementById('ville').click(), document.getElementById('walk').click(), true)`, 60000);
+  return ready;
+}
+const CAPTURE = `({ on: document.getElementById('cap').classList.contains('on'), w: document.getElementById('vd').videoWidth, seen: document.getElementById('vd').classList.contains('on'), t: document.getElementById('cT').textContent, b: document.getElementById('cA').hidden ? '' : document.getElementById('cA').textContent, hid: window.__hid })`;
+async function cameraChecks() {
+  const pkg = adb(`shell dumpsys package ${APP}`);
+  record('camera permission declared by the app', /android\.permission\.CAMERA/.test(pkg), null);
+  const ready = await openGameCamera();
+  record('game page opens inside the app', ready === true, ready);
+  const asked = await tapText(/^(While using the app|Only this time)/i, 20);
+  const first = await waitFor(CAPTURE, (v) => v && v.w > 0, 20, 2000);
+  record('camera question shown, accepted: live picture in the game', !!(asked && first && first.on && first.w > 0 && first.seen), { asked, first });
+  const place = await tapText(/^(While using the app|Only this time)/i, 6);
+  await sleep(4000);
+  const after = await evaluate(CAPTURE).catch((e) => String(e));
+  record('position question answered: the camera stays on', !!(after && after.on && after.w > 0), { place, after });
+  await openGameCamera();
+  const no = await tapText(/^(Don.t allow|Deny)/i, 20);
+  const refused = await waitFor(CAPTURE, (v) => v && /caméra/.test(v.t || '') && v.b, 15);
+  record('camera refused: clear message and way to the settings', !!(no && refused && refused.on && /pas accès à la caméra/.test(refused.t) && refused.b === 'Ouvrir les réglages'), { no, refused });
+  await evaluate(`(document.getElementById('cA').click(), true)`);
+  await sleep(4000);
+  record('settings page of the app opened', /settings/i.test(resumedActivity()), resumedActivity());
+}
+
 try {
   if (mode === 'update') await updateChecks();
   else if (mode === 'intent') await intentChecks();
+  else if (mode === 'camera') await cameraChecks();
   else if (mode === 'release') await releaseChecks();
   else if (mode === 'native') await nativeChecks();
   else if (mode === 'oldwebview') await oldWebViewChecks();

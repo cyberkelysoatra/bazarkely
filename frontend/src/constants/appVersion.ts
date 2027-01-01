@@ -1,8 +1,18 @@
-export const APP_VERSION = '3.162.1';
+export const APP_VERSION = '3.163.0';
 export const APP_VERSION_NAME = 'NAVY ay : le jeu de course (NAVY-CC-05)';
 export const LAST_UPDATED = '2027-01-01';
 export const APP_BUILD_DATE = '2027-01-01';
 export const VERSION_HISTORY = [
+  {
+    version: '3.163.0',
+    date: '2027-01-01',
+    description: 'NAVY ay : photographier les façades depuis l’appli Android (NAVY-CC-05)',
+    changes: [
+      'Jeu : dans l’appli NAVY ay, l’appareil photo s’ouvre après l’accord de la personne (appli 1.3.0 ou plus récente)',
+      'Appli plus ancienne ou accès refusé : message clair avec un bouton pour mettre à jour ou ouvrir les réglages',
+      'Jeu : compteurs et boutons dégagés de la barre d’état et de la barre de navigation du téléphone'
+    ]
+  },
   {
     version: '3.162.1',
     date: '2027-01-01',

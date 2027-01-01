@@ -616,10 +616,18 @@ const mg=$('mm').getContext('2d');let mmB=null,mmf;function drawMM(re){const T=T
 const GEO={m:40075016*Math.cos(13.405*Math.PI/180)/32768,x:(48.275+180)/360*32768,y:(1-Math.asinh(Math.tan(-13.405*Math.PI/180))/Math.PI)/2*32768},ll=(lo,la)=>[((lo+180)/360*32768-GEO.x)*GEO.m,((1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*32768-GEO.y)*GEO.m];
 const CP={on:0,mode:'',sd:1,dir:1,s:0,x:0,y:0,h:0,lx:0,ly:0,want:0,n:0,tr:0,seen:null,strm:null,w:0,msg:''};
 const PAS=.7,ECART=9;
+// Dans l'appli NAVY ay : la caméra demande la version 1.3.0, puis l'accord de la personne.
+const APPLI=/NavyAyApp/.test(navigator.userAgent),natif=(p,m)=>{try{return window.Capacitor.nativePromise(p,m,{})}catch(e){return Promise.reject(e)}};
+async function sansCamera(e){const b=$('cA'),dire=(t,l,f)=>{capT(t);b.hidden=!l;b.textContent=l||'';b.onclick=f||null};
+ if(!APPLI)return dire("La caméra n'est pas disponible ici. Ouvrez 1sakely.org/jeu dans Chrome pour photographier.");
+ let v=0;try{v=+(await natif('App','getInfo')).build||0}catch(_){}if(!CP.on)return;
+ if(v<10300)return dire("Pour photographier, mettez d'abord à jour l'appli NAVY ay.",'Mettre à jour',()=>location.assign('/navy/app'));
+ if(e&&e.name==='NotAllowedError')return dire("NAVY ay n'a pas accès à la caméra. Dans les réglages : Autorisations, Appareil photo, Autoriser.",'Ouvrir les réglages',()=>natif('NavyNative','openAppSettings').catch(()=>{}));
+ dire("La caméra ne répond pas. Fermez les autres applis qui l'utilisent, puis réessayez.",'Réessayer',()=>{endCap();openCap()})}
 const capT=t=>{CP.msg=t;$('cT').textContent=t};
 async function openCap(){endRace();Object.assign(CP,{on:1,mode:'',want:1,n:0,tr:0,seen:new Set,msg:''});const T=trk(cur);CP.s=sel?nearT(T,sel.x,sel.y)[0]*T.st:0;setP(at(T,CP.s));CP.lx=CP.x;CP.ly=CP.y;$('cN').textContent='0';show('cap');drawCap();
  capT("J'ouvre la caméra...");full();
- try{CP.strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if(!CP.on){CP.strm.getTracks().forEach(t=>t.stop());CP.strm=null;return}$('vd').srcObject=CP.strm;await $('vd').play()}catch(e){capT("La caméra n'est pas disponible ici. Ouvrez 1sakely.org/jeu dans Chrome pour photographier.");CP.mode='non';return}
+ try{CP.strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if(!CP.on){CP.strm.getTracks().forEach(t=>t.stop());CP.strm=null;return}$('vd').srcObject=CP.strm;await $('vd').play();$('vd').classList.add('on')}catch(e){if(CP.on){CP.mode='non';sansCamera(e)}return}
  const pas=()=>{if(!CP.on||CP.mode==='gps')return;askMotion().then(ok=>{if(!CP.on||CP.mode==='gps')return;CP.mode=ok?'pas':'man';capT(ok?'Je compte tes pas depuis '+(sel?'le point choisi':'le départ du circuit')+'. Tourne la caméra vers les façades et marche sur le trottoir.':'Ni GPS ni capteur de pas ici : touche l\'image à chaque façade.')})};
  if(navigator.geolocation)CP.w=navigator.geolocation.watchPosition(p=>{const[x,y]=ll(p.coords.longitude,p.coords.latitude);if(p.coords.accuracy>30){if(CP.mode!=='pas')capT('GPS en recherche, précision '+Math.round(p.coords.accuracy)+' m...');return}const[r,d]=nearR(x,y);if(d>28){capT('Tu es hors des rues du plan.');return}if(CP.mode!=='gps'){CP.mode='gps';CP.lx=r[0];CP.ly=r[1];capT('GPS trouvé. Tourne la caméra vers les façades et marche sur le trottoir.')}const m=H(r[0]-CP.x,r[1]-CP.y);if(m>2.5)CP.h=Math.atan2(r[1]-CP.y,r[0]-CP.x);CP.x=r[0];CP.y=r[1];moved()},pas,{enableHighAccuracy:true,maximumAge:1000,timeout:9000});else pas();setTimeout(()=>{if(!CP.mode)pas()},5000)}
 const setP=a=>{CP.x=a.x;CP.y=a.y;CP.h=a.h+(CP.dir<0?Math.PI:0)};
@@ -634,7 +642,7 @@ function shoot(){const sd=CP.sd,x=CP.x-Math.sin(CP.h)*13*sd,y=CP.y+Math.cos(CP.h
 setInterval(()=>{if(!CP.on)return;if(CP.want&&['gps','pas'].includes(CP.mode))shoot()},250);
 const cg=$('cm').getContext('2d');
 function drawCap(){const k=1.35;cg.setTransform(1,0,0,1,0,0);cg.fillStyle='#d3e8b8';cg.fillRect(0,0,260,260);cg.setTransform(k,0,0,k,130-CP.x*k,130-CP.y*k);cg.fillStyle='#7cc8e8';cg.fill(pSea,'evenodd');cg.fillStyle='#e9c894';cg.fill(pB);cg.strokeStyle='#fff';cg.lineWidth=7;cg.stroke(pR[0]);cg.stroke(pR[1]);cg.strokeStyle='#c69a63';cg.lineWidth=3;cg.stroke(pR[2]);const T=trk(cur);line(cg,T.x.map((x,i)=>[x,T.y[i]]),'#e8402a',3,1);cg.fillStyle='#8a5cd0';PH.forEach(p=>{if(!p.ok){cg.beginPath();cg.arc(p.x,p.y,5,0,7);cg.fill()}});cg.fillStyle='#2e2e2e';cg.beginPath();cg.arc(CP.x,CP.y,7,0,7);cg.fill();cg.strokeStyle='#e9b824';cg.lineWidth=5;cg.beginPath();cg.moveTo(CP.x,CP.y);cg.lineTo(CP.x-Math.sin(CP.h)*22*CP.sd,CP.y+Math.cos(CP.h)*22*CP.sd);cg.stroke()}
-function endCap(){if(!CP.on)return;CP.on=0;if(CP.strm){CP.strm.getTracks().forEach(t=>t.stop());CP.strm=null}$('vd').srcObject=null;if(CP.w&&navigator.geolocation)navigator.geolocation.clearWatch(CP.w);CP.w=0;save();CP.n?openSort():show('photo')}
+function endCap(){if(!CP.on)return;CP.on=0;if(CP.strm){CP.strm.getTracks().forEach(t=>t.stop());CP.strm=null}$('vd').srcObject=null;$('vd').classList.remove('on');$('cA').hidden=true;if(CP.w&&navigator.geolocation)navigator.geolocation.clearWatch(CP.w);CP.w=0;save();CP.n?openSort():show('photo')}
 $('walk').onclick=()=>openCap();$('cE').onclick=endCap;$('cS').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;CP.sd=v;[...$('cS').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===v));drawCap()};$('cR').onclick=()=>{CP.dir=-CP.dir;CP.h+=Math.PI;drawCap()};$('vd').onclick=()=>{if(CP.mode==='man'){const T=trk(cur);shoot();CP.s+=10*CP.dir;setP(at(T,CP.s));drawCap()}};
 // ---------- Réglages, crédits, essais ----------
 $('ville').onclick=()=>{sel=null;show('photo')};

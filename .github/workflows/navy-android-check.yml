@@ -20,6 +20,7 @@ on:
       - 'navy-android-oldwv-*'
       - 'navy-android-update-*'
       - 'navy-android-intent-*'
+      - 'navy-android-camera-*'
   workflow_dispatch:
     inputs:
       api-level:
@@ -66,7 +67,7 @@ jobs:
           cd android
           chmod +x gradlew
           CODE=1
-          case "$GITHUB_REF_NAME" in navy-android-update-*) CODE=10100 ;; esac
+          case "$GITHUB_REF_NAME" in navy-android-update-*) CODE=10100 ;; navy-android-camera-*) CODE=10300 ;; esac
           set +e
           ./gradlew testDebugUnitTest assembleDebug --no-daemon -PnavyVersionName=0.0.0-check -PnavyVersionCode=$CODE > ../build.log 2>&1
           STATUS=$?
@@ -115,8 +116,22 @@ jobs:
             adb install -r navy-android/android/app/build/outputs/apk/debug/app-debug.apk
             node navy-android/scripts/emulator-check.mjs intent; echo "INTENT_EXIT=$?" >> "$GITHUB_ENV"
 
+      # NAVY-CC-05: camera of the game page /jeu/ inside the app (question, accepted, refused).
+      - name: Camera checks
+        if: startsWith(github.ref_name, 'navy-android-camera-')
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back emulated
+          script: |
+            adb install -r navy-android/android/app/build/outputs/apk/debug/app-debug.apk
+            node navy-android/scripts/emulator-check.mjs camera; echo "CAMERA_EXIT=$?" >> "$GITHUB_ENV"
+
       - name: Emulator checks
-        if: ${{ !startsWith(github.ref_name, 'navy-android-build-') && !startsWith(github.ref_name, 'navy-android-oldwv-') && !startsWith(github.ref_name, 'navy-android-update-') && !startsWith(github.ref_name, 'navy-android-intent-') }}
+        if: ${{ !startsWith(github.ref_name, 'navy-android-camera-') && !startsWith(github.ref_name, 'navy-android-build-') && !startsWith(github.ref_name, 'navy-android-oldwv-') && !startsWith(github.ref_name, 'navy-android-update-') && !startsWith(github.ref_name, 'navy-android-intent-') }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ github.event.inputs.api-level || '34' }}
@@ -147,9 +162,10 @@ jobs:
       - name: Result
         if: ${{ !startsWith(github.ref_name, 'navy-android-build-') }}
         run: |
-          echo "::notice title=NAVY check exits::debug=${DEBUG_EXIT:-skipped} native=${NATIVE_EXIT:-skipped} release=${RELEASE_EXIT:-skipped} oldwebview=${OLDWV_EXIT:-skipped} update=${UPDATE_EXIT:-skipped} intent=${INTENT_EXIT:-skipped}"
+          echo "::notice title=NAVY check exits::debug=${DEBUG_EXIT:-skipped} native=${NATIVE_EXIT:-skipped} release=${RELEASE_EXIT:-skipped} oldwebview=${OLDWV_EXIT:-skipped} update=${UPDATE_EXIT:-skipped} intent=${INTENT_EXIT:-skipped} camera=${CAMERA_EXIT:-skipped}"
           if [ -n "${OLDWV_EXIT:-}" ]; then test "$OLDWV_EXIT" = "0"; exit $?; fi
           if [ -n "${UPDATE_EXIT:-}" ]; then test "$UPDATE_EXIT" = "0"; exit $?; fi
           if [ -n "${INTENT_EXIT:-}" ]; then test "$INTENT_EXIT" = "0"; exit $?; fi
+          if [ -n "${CAMERA_EXIT:-}" ]; then test "$CAMERA_EXIT" = "0"; exit $?; fi
           test "${DEBUG_EXIT:-1}" = "0" && test "${NATIVE_EXIT:-1}" = "0"
           test "${RELEASE_EXIT:-0}" = "0"
